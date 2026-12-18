@@ -1,0 +1,63 @@
+version: "2"
+
+run:
+  modules-download-mode: readonly
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - containedctx
+    - contextcheck
+    - depguard
+    - errorlint
+    - fatcontext
+    - gocyclo
+    - nilerr
+    - nolintlint
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - wsl_v5
+  settings:
+    depguard:
+      rules:
+        http-client:
+          files:
+            - "${config-path}/internal/httpclient/*.go"
+          allow:
+            - $gostd
+    gocyclo:
+      min-complexity: 15
+    nolintlint:
+      require-specific: true
+      require-explanation: true
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments:
+            - max: 280
+    wsl_v5:
+      default: none
+      branch-max-lines: 8
+      enable:
+        - after-decl
+        - branch
+        - return
+  exclusions:
+    generated: strict
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+    - golines
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/dan-3200/waha-go-sdk
+    golines:
+      max-len: 120
+      reformat-tags: false
+  exclusions:
+    generated: strict

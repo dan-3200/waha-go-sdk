@@ -1,0 +1,53 @@
+package messages_test
+
+import (
+	"context"
+	"net/http"
+	"testing"
+
+	"github.com/dan-3200/waha-go-sdk/features/messages"
+	"github.com/dan-3200/waha-go-sdk/internal/httpmock"
+)
+
+func TestSDKSend(t *testing.T) {
+	ctx := context.Background()
+	disabled := false
+	text := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPost, Path: "/api/sendText", Status: http.StatusCreated, Response: `{"id":"msg"}`,
+		Body: `{"session":"default","chatId":"chat","text":"hi","linkPreview":false}`,
+	})
+	msg, err := text.Messages.SendText(ctx, messages.TextRequest{
+		Session: "default", ChatID: "chat", Text: "hi", LinkPreview: &disabled,
+	})
+	if err != nil || msg == nil || msg.ID != "msg" {
+		t.Fatalf("SendText = %+v, %v", msg, err)
+	}
+
+	voice := httpmock.NewClient(t, httpmock.Exchange{
+		Method:   http.MethodPost,
+		Path:     "/api/sendVoice",
+		Status:   http.StatusCreated,
+		Response: `{"engine":"test"}`,
+		Body:     `{"session":"default","chatId":"chat","file":{"mimetype":"audio/ogg","filename":"v.ogg","data":"YQ=="},"convert":false}`,
+	})
+	result, err := voice.Messages.SendVoice(ctx, messages.VoiceRequest{
+		Session: "default", ChatID: "chat", File: messages.File{MIMEType: "audio/ogg", Filename: "v.ogg", Data: "YQ=="},
+	})
+	if err != nil || string(result) != `{"engine":"test"}` {
+		t.Fatalf("SendVoice = %s, %v", result, err)
+	}
+
+	video := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPost,
+		Path:   "/api/sendVideo",
+		Status: http.StatusCreated,
+		Body:   `{"session":"default","chatId":"chat","file":{"mimetype":"video/mp4","filename":"v.mp4","url":"https://example.com/v.mp4"},"convert":true}`,
+	})
+	media := messages.MediaRequest{
+		Session: "default", ChatID: "chat",
+		File: messages.File{MIMEType: "video/mp4", Filename: "v.mp4", URL: "https://example.com/v.mp4"},
+	}
+	if err := video.Messages.SendVideo(ctx, messages.VideoRequest{MediaRequest: media, Convert: true}); err != nil {
+		t.Fatal(err)
+	}
+}

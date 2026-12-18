@@ -1,0 +1,56 @@
+package waha
+
+import (
+	"net/http"
+
+	"github.com/dan-3200/waha-go-sdk/features/auth"
+	"github.com/dan-3200/waha-go-sdk/features/chats"
+	"github.com/dan-3200/waha-go-sdk/features/contacts"
+	"github.com/dan-3200/waha-go-sdk/features/groups"
+	"github.com/dan-3200/waha-go-sdk/features/messages"
+	"github.com/dan-3200/waha-go-sdk/features/presence"
+	"github.com/dan-3200/waha-go-sdk/features/server"
+	"github.com/dan-3200/waha-go-sdk/features/sessions"
+	"github.com/dan-3200/waha-go-sdk/internal/httpclient"
+)
+
+// HTTPError reports a non-2xx response from WAHA.
+type HTTPError = httpclient.HTTPError
+
+// ClientOptions configures the WAHA SDK.
+type ClientOptions struct {
+	BaseURL    string
+	APIKey     string
+	HTTPClient *http.Client
+}
+
+// Client provides access to the WAHA APIs through a shared HTTP adapter.
+type Client struct {
+	Sessions *sessions.API
+	Auth     *auth.API
+	Messages *messages.API
+	Chats    *chats.API
+	Contacts *contacts.API
+	Groups   *groups.API
+	Presence *presence.API
+	Server   *server.API
+}
+
+// NewClient creates the SDK client and wires its APIs.
+func NewClient(opts ClientOptions) (*Client, error) {
+	transport, err := httpclient.NewClient(httpclient.ClientOptions(opts))
+	if err != nil {
+		return nil, err
+	}
+
+	return &Client{
+		Sessions: sessions.New(transport),
+		Auth:     auth.New(transport),
+		Messages: messages.New(transport),
+		Chats:    chats.New(transport),
+		Contacts: contacts.New(transport),
+		Groups:   groups.New(transport),
+		Presence: presence.New(transport),
+		Server:   server.New(transport),
+	}, nil
+}
