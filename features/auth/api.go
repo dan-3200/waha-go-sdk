@@ -75,6 +75,27 @@ func (a *API) ConfirmPasskey(ctx context.Context, session string) error {
 	return a.client.Post(ctx, authPath(session)+"/passkey/confirm", nil, nil, nil)
 }
 
+// Screenshot returns the current WhatsApp session screenshot as JPEG bytes on WEBJS and WPP.
+func (a *API) Screenshot(ctx context.Context, session string) ([]byte, error) {
+	var result []byte
+
+	opts := &httpclient.RequestOptions{Query: url.Values{"session": {session}}, Accept: "image/jpeg"}
+	err := a.client.Get(ctx, "/api/screenshot", &result, opts)
+
+	return result, err
+}
+
+// ScreenshotBase64 returns the current WhatsApp session screenshot as JSON with Base64 image data.
+// WAHA supports this endpoint on WEBJS and WPP.
+func (a *API) ScreenshotBase64(ctx context.Context, session string) (*Base64File, error) {
+	var result *Base64File
+
+	opts := &httpclient.RequestOptions{Query: url.Values{"session": {session}}, Accept: "application/json"}
+	err := a.client.Get(ctx, "/api/screenshot", &result, opts)
+
+	return result, err
+}
+
 func authPath(session string) string {
 	return "/api/" + apipath.Segment(session) + "/auth"
 }

@@ -66,13 +66,13 @@ func main() {
 | API | Operações disponíveis |
 | --- | --- |
 | `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
-| `client.Auth` | Parear por QR, código ou passkey |
+| `client.Auth` | Parear por QR, código ou passkey e capturar a tela da sessão |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
 | `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
 | `client.Contacts` | Listar, consultar, atualizar e bloquear contatos, verificar números e consultar mapeamentos de LID |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
 | `client.Presence` | Atualizar, consultar e assinar presença |
-| `client.Server` | Consultar ping, saúde e versão |
+| `client.Server` | Consultar ping, saúde, versão, ambiente e status, encerrar o servidor e coletar diagnósticos |
 | `webhooks.NewHandler` | Receber mensagens com validação HMAC e deduplicação |
 
 Os tipos de cada operação ficam em `features/<recurso>`. Respostas sem estrutura definida no OpenAPI podem ser retornadas como `json.RawMessage`.

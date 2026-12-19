@@ -25,3 +25,36 @@ type Environment struct {
 type Worker struct {
 	ID *string `json:"id"`
 }
+
+// EnvironmentOptions controls whether WAHA includes all environment variables.
+type EnvironmentOptions struct {
+	All *bool
+}
+
+// StatusResponse reports the server's start timestamp and uptime in milliseconds.
+type StatusResponse struct {
+	StartTimestamp int64   `json:"startTimestamp"`
+	Uptime         float64 `json:"uptime"`
+	Worker         Worker  `json:"worker"`
+}
+
+// StopRequest requests a graceful shutdown by default.
+type StopRequest struct {
+	Force bool `json:"force,omitempty"`
+}
+
+// StopResponse reports whether the server is stopping.
+type StopResponse struct {
+	Stopping bool `json:"stopping"`
+}
+
+// CPUProfileOptions sets the capture duration in seconds.
+type CPUProfileOptions struct {
+	Seconds *int
+}
+
+// BrowserTraceOptions sets the capture duration in seconds and the trace categories.
+type BrowserTraceOptions struct {
+	Seconds    *int
+	Categories []string
+}

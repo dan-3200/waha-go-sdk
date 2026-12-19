@@ -100,3 +100,24 @@ func TestPasskeyConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSDKScreenshot(t *testing.T) {
+	ctx := context.Background()
+	image := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/screenshot?session=a%2Fb", Accept: "image/jpeg",
+		Status: http.StatusOK, Response: "\xff\xd8\xff",
+	})
+	data, err := image.Auth.Screenshot(ctx, "a/b")
+	if err != nil || string(data) != "\xff\xd8\xff" {
+		t.Fatalf("Screenshot = %q, %v", data, err)
+	}
+
+	base64 := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/screenshot?session=default", Accept: "application/json",
+		Status: http.StatusOK, Response: `{"mimetype":"image/jpeg","data":"/9j/"}`,
+	})
+	file, err := base64.Auth.ScreenshotBase64(ctx, "default")
+	if err != nil || file == nil || file.MIMEType != "image/jpeg" || file.Data != "/9j/" {
+		t.Fatalf("ScreenshotBase64 = %+v, %v", file, err)
+	}
+}

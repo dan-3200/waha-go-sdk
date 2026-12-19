@@ -56,3 +56,9 @@ type PasskeyAssertionResponseData struct {
 type PasskeyConfirmation struct {
 	Code string `json:"code"`
 }
+
+// Base64File holds an image's MIME type and Base64-encoded data.
+type Base64File struct {
+	MIMEType string `json:"mimetype"`
+	Data     string `json:"data"`
+}
