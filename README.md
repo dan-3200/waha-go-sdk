@@ -1,0 +1,84 @@
+# WAHA Go SDK
+
+Cliente Go para a API HTTP do WAHA. Use o SDK para gerenciar sessões do WhatsApp, enviar mensagens e consultar chats, contatos, grupos e presença. O pacote de webhooks recebe eventos no seu servidor HTTP.
+
+## Instalação
+
+Requer **Go 1.27 ou superior**. O SDK usa apenas a biblioteca padrão do Go.
+
+```sh
+go get github.com/dan-3200/waha-go-sdk
+```
+
+Para usar as mudanças de um checkout local, execute no módulo do seu aplicativo:
+
+```sh
+go mod edit -replace github.com/dan-3200/waha-go-sdk=../waha-go-sdk
+go get github.com/dan-3200/waha-go-sdk
+```
+
+Ajuste `../waha-go-sdk` para o caminho do checkout.
+
+## Primeira consulta
+
+Com o WAHA rodando, defina `WAHA_API_KEY` no ambiente do aplicativo. Salve o exemplo como `main.go` no módulo do aplicativo e execute `go run .`. Ele lista as sessões cadastradas, incluindo as paradas.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	"github.com/dan-3200/waha-go-sdk"
+	"github.com/dan-3200/waha-go-sdk/features/sessions"
+)
+
+func main() {
+	client, err := waha.NewClient(waha.ClientOptions{
+		BaseURL: "http://127.0.0.1:3000",
+		APIKey:  os.Getenv("WAHA_API_KEY"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	all := true
+	items, err := client.Sessions.List(ctx, sessions.ListOptions{All: &all})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, item := range items {
+		fmt.Println(item.Name, item.Status)
+	}
+}
+```
+
+## Recursos
+
+| API | Operações disponíveis |
+| --- | --- |
+| `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
+| `client.Auth` | Parear por QR, código ou passkey |
+| `client.Messages` | Enviar texto, imagem, arquivo, áudio e vídeo |
+| `client.Chats` | Listar chats, filtrar mensagens e consultar uma mensagem |
+| `client.Contacts` | Listar e consultar contatos, verificar números, atualizar e bloquear |
+| `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
+| `client.Presence` | Atualizar, consultar e assinar presença |
+| `client.Server` | Consultar ping, saúde e versão |
+| `webhooks.NewHandler` | Receber mensagens com validação HMAC e deduplicação |
+
+Os tipos de cada operação ficam em `features/<recurso>`. Respostas sem estrutura definida no OpenAPI podem ser retornadas como `json.RawMessage`.
+
+## Guias
+
+- [Subir o WAHA local e conectar uma sessão](.docs/waha-local.md)
+- [Receber mensagens por webhook](.docs/webhooks.md)
+- [Estrutura do SDK, erros e desenvolvimento](.docs/desenvolvimento.md)

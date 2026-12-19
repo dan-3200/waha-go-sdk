@@ -1,3 +1,5 @@
+name: evo-go
+
 services:
   waha:
     image: devlikeapro/waha:latest
