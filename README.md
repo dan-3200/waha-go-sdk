@@ -69,6 +69,7 @@ func main() {
 | `client.Auth` | Parear por QR, código ou passkey e capturar a tela da sessão |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
 | `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
+| `client.Channels` | Criar, consultar, excluir e buscar canais, pré-visualizar mensagens, seguir canais e gerenciar notificações |
 | `client.Contacts` | Listar, consultar, atualizar e bloquear contatos, verificar números e consultar mapeamentos de LID |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
 | `client.Presence` | Atualizar, consultar e assinar presença |

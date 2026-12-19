@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/dan-3200/waha-go-sdk/features/auth"
+	"github.com/dan-3200/waha-go-sdk/features/channels"
 	"github.com/dan-3200/waha-go-sdk/features/chats"
 	"github.com/dan-3200/waha-go-sdk/features/contacts"
 	"github.com/dan-3200/waha-go-sdk/features/groups"
@@ -28,6 +29,7 @@ type ClientOptions struct {
 type Client struct {
 	Sessions *sessions.API
 	Auth     *auth.API
+	Channels *channels.API
 	Messages *messages.API
 	Chats    *chats.API
 	Contacts *contacts.API
@@ -46,6 +48,7 @@ func NewClient(opts ClientOptions) (*Client, error) {
 	return &Client{
 		Sessions: sessions.New(transport),
 		Auth:     auth.New(transport),
+		Channels: channels.New(transport),
 		Messages: messages.New(transport),
 		Chats:    chats.New(transport),
 		Contacts: contacts.New(transport),

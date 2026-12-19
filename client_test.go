@@ -12,7 +12,7 @@ func TestNewClientWiresFeatures(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if client.Auth == nil || client.Chats == nil || client.Contacts == nil ||
+	if client.Auth == nil || client.Channels == nil || client.Chats == nil || client.Contacts == nil ||
 		client.Groups == nil || client.Messages == nil || client.Presence == nil ||
 		client.Server == nil || client.Sessions == nil {
 		t.Fatal("client is missing a feature")
