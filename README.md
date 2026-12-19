@@ -89,3 +89,7 @@ go doc -all ./features/chats
 - [Subir o WAHA local e conectar uma sessão](.docs/waha-local.md)
 - [Receber mensagens por webhook](.docs/webhooks.md)
 - [Estrutura do SDK, erros e desenvolvimento](.docs/desenvolvimento.md)
+
+## Licença
+
+Este SDK é distribuído sob a [licença MIT](LICENSE).
