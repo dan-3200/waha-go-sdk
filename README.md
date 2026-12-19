@@ -77,6 +77,7 @@ func main() {
 | `client.Labels` | Criar, atualizar e excluir etiquetas, gerenciar etiquetas de chats e listar chats por etiqueta |
 | `client.Presence` | Atualizar, consultar e assinar presença |
 | `client.Server` | Consultar ping, saúde, versão, ambiente e status, encerrar o servidor e coletar diagnósticos |
+| `client.Status` | Publicar status do WhatsApp em texto, imagem, áudio e vídeo, gerar IDs e excluir publicações |
 | `webhooks.NewHandler` | Receber mensagens com validação HMAC e deduplicação |
 
 Os tipos de cada operação ficam em `features/<recurso>`. Respostas sem estrutura definida no OpenAPI podem ser retornadas como `json.RawMessage`.

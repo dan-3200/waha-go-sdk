@@ -15,6 +15,7 @@ import (
 	"github.com/dan-3200/waha-go-sdk/features/presence"
 	"github.com/dan-3200/waha-go-sdk/features/server"
 	"github.com/dan-3200/waha-go-sdk/features/sessions"
+	"github.com/dan-3200/waha-go-sdk/features/status"
 	"github.com/dan-3200/waha-go-sdk/internal/httpclient"
 )
 
@@ -42,6 +43,7 @@ type Client struct {
 	Labels   *labels.API
 	Presence *presence.API
 	Server   *server.API
+	Status   *status.API
 }
 
 // NewClient creates the SDK client and wires its APIs.
@@ -64,5 +66,6 @@ func NewClient(opts ClientOptions) (*Client, error) {
 		Labels:   labels.New(transport),
 		Presence: presence.New(transport),
 		Server:   server.New(transport),
+		Status:   status.New(transport),
 	}, nil
 }

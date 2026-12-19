@@ -18,7 +18,7 @@ func TestNewClientWiresFeatures(t *testing.T) {
 		t.Fatal("client is missing a feature")
 	}
 
-	if client.APIKeys == nil || client.Apps == nil {
-		t.Fatal("client is missing the API Keys or Apps API")
+	if client.APIKeys == nil || client.Apps == nil || client.Status == nil {
+		t.Fatal("client is missing the API Keys, Apps, or Status API")
 	}
 }
