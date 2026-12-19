@@ -77,6 +77,13 @@ func main() {
 
 Os tipos de cada operação ficam em `features/<recurso>`. Respostas sem estrutura definida no OpenAPI podem ser retornadas como `json.RawMessage`.
 
+Os métodos exportados têm documentação GoDoc. Na raiz do repositório, consulte um método ou liste a API de um recurso com `go doc`:
+
+```sh
+go doc ./features/messages API.SendPoll
+go doc -all ./features/chats
+```
+
 ## Guias
 
 - [Subir o WAHA local e conectar uma sessão](.docs/waha-local.md)

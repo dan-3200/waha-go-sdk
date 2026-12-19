@@ -21,6 +21,7 @@ func New(client *httpclient.Client) *API {
 	return &API{client: client}
 }
 
+// List lists sessions. Set opts.All to true to include stopped sessions.
 func (a *API) List(ctx context.Context, opts ListOptions) ([]Info, error) {
 	var result []Info
 
@@ -29,6 +30,7 @@ func (a *API) List(ctx context.Context, opts ListOptions) ([]Info, error) {
 	return result, err
 }
 
+// Get returns information about a named session.
 func (a *API) Get(ctx context.Context, name string, opts GetOptions) (*Info, error) {
 	var result *Info
 
@@ -37,6 +39,8 @@ func (a *API) Get(ctx context.Context, name string, opts GetOptions) (*Info, err
 	return result, err
 }
 
+// Create creates a session using the supplied configuration.
+// Set request.Start to control whether it starts immediately.
 func (a *API) Create(ctx context.Context, request CreateRequest) (*Session, error) {
 	var result *Session
 
@@ -45,6 +49,7 @@ func (a *API) Create(ctx context.Context, request CreateRequest) (*Session, erro
 	return result, err
 }
 
+// Update updates the configuration of a named session.
 func (a *API) Update(ctx context.Context, name string, request UpdateRequest) (*Session, error) {
 	var result *Session
 
@@ -53,10 +58,12 @@ func (a *API) Update(ctx context.Context, name string, request UpdateRequest) (*
 	return result, err
 }
 
+// Delete deletes the named session.
 func (a *API) Delete(ctx context.Context, name string) error {
 	return a.client.Delete(ctx, sessionPath(name), nil, nil, nil)
 }
 
+// Me returns the identity of the WhatsApp account associated with a session.
 func (a *API) Me(ctx context.Context, name string) (*MeInfo, error) {
 	var result *MeInfo
 
@@ -65,6 +72,7 @@ func (a *API) Me(ctx context.Context, name string) (*MeInfo, error) {
 	return result, err
 }
 
+// Capping returns the messaging limits reported for the session.
 func (a *API) Capping(ctx context.Context, name string) (*MessageCapping, error) {
 	var result *MessageCapping
 
@@ -73,6 +81,7 @@ func (a *API) Capping(ctx context.Context, name string) (*MessageCapping, error)
 	return result, err
 }
 
+// Timelock returns the outreach time restrictions reported for the session.
 func (a *API) Timelock(ctx context.Context, name string) (*ReachoutTimelock, error) {
 	var result *ReachoutTimelock
 
@@ -81,6 +90,7 @@ func (a *API) Timelock(ctx context.Context, name string) (*ReachoutTimelock, err
 	return result, err
 }
 
+// Start starts an existing session.
 func (a *API) Start(ctx context.Context, name string) (*Session, error) {
 	var result *Session
 
@@ -89,6 +99,7 @@ func (a *API) Start(ctx context.Context, name string) (*Session, error) {
 	return result, err
 }
 
+// Stop stops a session while keeping its configuration.
 func (a *API) Stop(ctx context.Context, name string) (*Session, error) {
 	var result *Session
 
@@ -97,6 +108,7 @@ func (a *API) Stop(ctx context.Context, name string) (*Session, error) {
 	return result, err
 }
 
+// Restart restarts the named session.
 func (a *API) Restart(ctx context.Context, name string) (*Session, error) {
 	var result *Session
 
@@ -105,6 +117,8 @@ func (a *API) Restart(ctx context.Context, name string) (*Session, error) {
 	return result, err
 }
 
+// Logout logs the session out of WhatsApp.
+// Pass nil to omit logout options.
 func (a *API) Logout(ctx context.Context, name string, request *LogoutRequest) (*Session, error) {
 	var body any
 
@@ -119,6 +133,7 @@ func (a *API) Logout(ctx context.Context, name string, request *LogoutRequest) (
 	return result, err
 }
 
+// ProxyInfo returns information about the proxy configured for the session.
 func (a *API) ProxyInfo(ctx context.Context, name string) (*ProxyInfo, error) {
 	var result *ProxyInfo
 
@@ -127,6 +142,7 @@ func (a *API) ProxyInfo(ctx context.Context, name string) (*ProxyInfo, error) {
 	return result, err
 }
 
+// ProbeConnect tests connectivity through the session's proxy.
 func (a *API) ProbeConnect(ctx context.Context, name string, request ProxyConnectRequest) (*ProxyConnectResult, error) {
 	var result *ProxyConnectResult
 
@@ -135,6 +151,7 @@ func (a *API) ProbeConnect(ctx context.Context, name string, request ProxyConnec
 	return result, err
 }
 
+// ProbeHTTP sends an HTTP probe through the session's proxy.
 func (a *API) ProbeHTTP(ctx context.Context, name string, request ProxyHTTPRequest) (*ProxyHTTPResult, error) {
 	var result *ProxyHTTPResult
 
@@ -143,6 +160,7 @@ func (a *API) ProbeHTTP(ctx context.Context, name string, request ProxyHTTPReque
 	return result, err
 }
 
+// ProbeExitIP checks the exit IP of the session's proxy.
 func (a *API) ProbeExitIP(ctx context.Context, name string, request ProxyExitIPRequest) (*ProxyExitIPResult, error) {
 	var result *ProxyExitIPResult
 
@@ -151,6 +169,7 @@ func (a *API) ProbeExitIP(ctx context.Context, name string, request ProxyExitIPR
 	return result, err
 }
 
+// ProbeWebSocket tests connectivity to a WebSocket endpoint through the session's proxy.
 func (a *API) ProbeWebSocket(
 	ctx context.Context,
 	name string,

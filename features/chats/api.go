@@ -11,10 +11,12 @@ import (
 	"github.com/dan-3200/waha-go-sdk/internal/httpclient"
 )
 
+// API provides access to WAHA chats and their message history.
 type API struct {
 	client *httpclient.Client
 }
 
+// New creates the chat API with the shared WAHA HTTP client.
 func New(client *httpclient.Client) *API {
 	return &API{client: client}
 }
@@ -34,6 +36,8 @@ func (a *API) List(ctx context.Context, session string, opts ListOptions) (json.
 	return result, err
 }
 
+// ListMessages lists messages in a chat with pagination, filtering, and media options.
+// The SDK requests 10 messages by default. Set opts.Limit to override it.
 func (a *API) ListMessages(
 	ctx context.Context,
 	session, chatID string,
@@ -59,6 +63,7 @@ func (a *API) ListMessages(
 	return result, err
 }
 
+// GetMessage retrieves a message by its ID within a chat.
 func (a *API) GetMessage(
 	ctx context.Context,
 	session, chatID, messageID string,
@@ -72,6 +77,8 @@ func (a *API) GetMessage(
 	return result, err
 }
 
+// Overview lists chat summaries with optional pagination and chat ID filters.
+// Use OverviewWithBody for a filter that would produce a long query string.
 func (a *API) Overview(ctx context.Context, session string, opts OverviewOptions) ([]ChatSummary, error) {
 	query := make(url.Values)
 	setOptional(query, "merge", opts.Merge, strconv.FormatBool)
@@ -97,6 +104,8 @@ func (a *API) OverviewWithBody(ctx context.Context, session string, request Over
 	return result, err
 }
 
+// Picture returns the chat picture URL.
+// Set opts.Refresh to true to request a fresh picture from WAHA.
 func (a *API) Picture(ctx context.Context, session, chatID string, opts PictureOptions) (*PictureResponse, error) {
 	query := make(url.Values)
 	setOptional(query, "refresh", opts.Refresh, strconv.FormatBool)
@@ -119,6 +128,8 @@ func (a *API) ClearMessages(ctx context.Context, session, chatID string) error {
 	return a.client.Delete(ctx, chatMessagesPath(session, chatID), nil, nil, nil)
 }
 
+// ReadMessages marks recent chat messages as read and returns their IDs.
+// Set opts.Messages or opts.Days to limit which messages WAHA marks as read.
 func (a *API) ReadMessages(
 	ctx context.Context,
 	session, chatID string,
@@ -136,22 +147,27 @@ func (a *API) ReadMessages(
 	return result, err
 }
 
+// EditMessage updates a message identified by its serialized WAHA message ID.
 func (a *API) EditMessage(ctx context.Context, session, chatID, messageID string, request EditMessageRequest) error {
 	return a.client.Put(ctx, chatMessagePath(session, chatID, messageID), request, nil, nil)
 }
 
+// DeleteMessage deletes one message using its serialized WAHA message ID.
 func (a *API) DeleteMessage(ctx context.Context, session, chatID, messageID string) error {
 	return a.client.Delete(ctx, chatMessagePath(session, chatID, messageID), nil, nil, nil)
 }
 
+// PinMessage pins a message for request.Duration seconds.
 func (a *API) PinMessage(ctx context.Context, session, chatID, messageID string, request PinMessageRequest) error {
 	return a.client.Post(ctx, chatMessagePath(session, chatID, messageID)+"/pin", request, nil, nil)
 }
 
+// UnpinMessage removes the pin from a message in the chat.
 func (a *API) UnpinMessage(ctx context.Context, session, chatID, messageID string) error {
 	return a.client.Post(ctx, chatMessagePath(session, chatID, messageID)+"/unpin", nil, nil, nil)
 }
 
+// Archive archives the chat and returns WAHA's response as raw JSON.
 func (a *API) Archive(ctx context.Context, session, chatID string) (json.RawMessage, error) {
 	var result json.RawMessage
 
@@ -160,6 +176,7 @@ func (a *API) Archive(ctx context.Context, session, chatID string) (json.RawMess
 	return result, err
 }
 
+// Unarchive restores the chat from the archive and returns WAHA's response as raw JSON.
 func (a *API) Unarchive(ctx context.Context, session, chatID string) (json.RawMessage, error) {
 	var result json.RawMessage
 
@@ -168,6 +185,7 @@ func (a *API) Unarchive(ctx context.Context, session, chatID string) (json.RawMe
 	return result, err
 }
 
+// MarkUnread marks the chat as unread and returns WAHA's response as raw JSON.
 func (a *API) MarkUnread(ctx context.Context, session, chatID string) (json.RawMessage, error) {
 	var result json.RawMessage
 

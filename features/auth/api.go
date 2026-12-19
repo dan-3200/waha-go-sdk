@@ -8,10 +8,12 @@ import (
 	"github.com/dan-3200/waha-go-sdk/internal/httpclient"
 )
 
+// API provides access to WAHA session pairing operations.
 type API struct {
 	client *httpclient.Client
 }
 
+// New creates the pairing API with the shared WAHA HTTP client.
 func New(client *httpclient.Client) *API {
 	return &API{client: client}
 }

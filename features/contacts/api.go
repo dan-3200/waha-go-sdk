@@ -17,6 +17,7 @@ type API struct {
 	client *httpclient.Client
 }
 
+// New creates the contact API with the shared WAHA HTTP client.
 func New(client *httpclient.Client) *API {
 	return &API{client: client}
 }
@@ -48,6 +49,7 @@ func (a *API) Get(ctx context.Context, session, contactID string) (json.RawMessa
 	return a.getJSON(ctx, basePath, contactQuery(session, contactID))
 }
 
+// CheckExists checks whether the phone number is registered with WhatsApp.
 func (a *API) CheckExists(ctx context.Context, session, phone string) (*NumberExistResult, error) {
 	query := url.Values{"session": {session}, "phone": {phone}}
 	var result *NumberExistResult
@@ -57,10 +59,12 @@ func (a *API) CheckExists(ctx context.Context, session, phone string) (*NumberEx
 	return result, err
 }
 
+// About returns the contact's About information as raw JSON.
 func (a *API) About(ctx context.Context, session, contactID string) (json.RawMessage, error) {
 	return a.getJSON(ctx, basePath+"/about", contactQuery(session, contactID))
 }
 
+// ProfilePicture returns the contact's profile picture information as raw JSON.
 func (a *API) ProfilePicture(
 	ctx context.Context, session, contactID string, opts ProfilePictureOptions,
 ) (json.RawMessage, error) {
@@ -72,10 +76,12 @@ func (a *API) ProfilePicture(
 	return a.getJSON(ctx, basePath+"/profile-picture", query)
 }
 
+// Block blocks the contact specified in request.
 func (a *API) Block(ctx context.Context, request ContactRequest) error {
 	return a.client.Post(ctx, basePath+"/block", request, nil, nil)
 }
 
+// Unblock unblocks the contact specified in request.
 func (a *API) Unblock(ctx context.Context, request ContactRequest) error {
 	return a.client.Post(ctx, basePath+"/unblock", request, nil, nil)
 }
@@ -85,6 +91,7 @@ func (a *API) GetByID(ctx context.Context, session, id string) (json.RawMessage,
 	return a.getJSON(ctx, sessionContactPath(session, id), nil)
 }
 
+// Update updates the contact associated with the chat ID.
 func (a *API) Update(ctx context.Context, session, chatID string, request UpdateRequest) (*Result, error) {
 	var result *Result
 

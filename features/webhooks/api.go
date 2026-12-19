@@ -52,6 +52,7 @@ func NewHandler(opts Options) (http.Handler, error) {
 	}, nil
 }
 
+// ServeHTTP validates the incoming WAHA webhook and dispatches supported message events.
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)

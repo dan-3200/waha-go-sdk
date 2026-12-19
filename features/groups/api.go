@@ -14,96 +14,118 @@ type API struct {
 	client *httpclient.Client
 }
 
+// New creates the group API with the shared WAHA HTTP client.
 func New(client *httpclient.Client) *API {
 	return &API{client: client}
 }
 
+// Create creates a group and returns the engine-specific response as raw JSON.
 func (a *API) Create(ctx context.Context, session string, request CreateRequest) (json.RawMessage, error) {
 	return sendResponse[json.RawMessage](ctx, a.client.Post, groupsPath(session), request)
 }
 
+// List lists the session's groups and returns the engine-specific response as raw JSON.
 func (a *API) List(ctx context.Context, session string, opts ListOptions) (json.RawMessage, error) {
 	return getResponse[json.RawMessage](ctx, a.client, groupsPath(session), opts.query())
 }
 
+// JoinInfo looks up a group by invite code and returns its details as raw JSON.
 func (a *API) JoinInfo(ctx context.Context, session string, code string) (json.RawMessage, error) {
 	return getResponse[json.RawMessage](ctx, a.client, groupsPath(session)+"/join-info", url.Values{"code": {code}})
 }
 
+// Join joins a group using the invite code in request.
 func (a *API) Join(ctx context.Context, session string, request JoinRequest) (*JoinResponse, error) {
 	return sendResponse[*JoinResponse](ctx, a.client.Post, groupsPath(session)+"/join", request)
 }
 
+// Count returns the number of groups in the session.
 func (a *API) Count(ctx context.Context, session string) (*CountResponse, error) {
 	return getResponse[*CountResponse](ctx, a.client, groupsPath(session)+"/count", nil)
 }
 
+// Refresh asks WAHA to refresh the session's groups.
 func (a *API) Refresh(ctx context.Context, session string) error {
 	return a.client.Post(ctx, groupsPath(session)+"/refresh", nil, nil, nil)
 }
 
+// Get returns the group's details as raw JSON.
 func (a *API) Get(ctx context.Context, session, groupID string) (json.RawMessage, error) {
 	return getResponse[json.RawMessage](ctx, a.client, groupPath(session, groupID), nil)
 }
 
+// Delete deletes the group by its ID.
 func (a *API) Delete(ctx context.Context, session, groupID string) error {
 	return a.client.Delete(ctx, groupPath(session, groupID), nil, nil, nil)
 }
 
+// Leave leaves the group as the account associated with the session.
 func (a *API) Leave(ctx context.Context, session, groupID string) error {
 	return a.client.Post(ctx, groupPath(session, groupID)+"/leave", nil, nil, nil)
 }
 
+// Picture returns the group picture URL.
 func (a *API) Picture(ctx context.Context, session, groupID string, opts PictureOptions) (*PictureResponse, error) {
 	return getResponse[*PictureResponse](ctx, a.client, groupPath(session, groupID)+"/picture", opts.query())
 }
 
+// SetPicture updates the group picture.
 func (a *API) SetPicture(ctx context.Context, session, groupID string, request PictureRequest) (*Result, error) {
 	return sendResponse[*Result](ctx, a.client.Put, groupPath(session, groupID)+"/picture", request)
 }
 
+// DeletePicture removes the group picture.
 func (a *API) DeletePicture(ctx context.Context, session, groupID string) (*Result, error) {
 	return sendResponse[*Result](ctx, a.client.Delete, groupPath(session, groupID)+"/picture", nil)
 }
 
+// SetDescription updates the group description.
 func (a *API) SetDescription(ctx context.Context, session, groupID string, request DescriptionRequest) error {
 	return a.client.Put(ctx, groupPath(session, groupID)+"/description", request, nil, nil)
 }
 
+// SetSubject updates the group subject.
 func (a *API) SetSubject(ctx context.Context, session, groupID string, request SubjectRequest) error {
 	return a.client.Put(ctx, groupPath(session, groupID)+"/subject", request, nil, nil)
 }
 
+// SetInfoAdminOnly sets whether only admins can edit group info.
 func (a *API) SetInfoAdminOnly(ctx context.Context, session, groupID string, request AdminOnlySettings) error {
 	return a.client.Put(ctx, groupPath(session, groupID)+"/settings/security/info-admin-only", request, nil, nil)
 }
 
+// GetInfoAdminOnly reports whether only admins can edit group info.
 func (a *API) GetInfoAdminOnly(ctx context.Context, session, groupID string) (*AdminOnlySettings, error) {
 	path := groupPath(session, groupID) + "/settings/security/info-admin-only"
 
 	return getResponse[*AdminOnlySettings](ctx, a.client, path, nil)
 }
 
+// SetMessagesAdminOnly sets whether only admins can send messages to the group.
 func (a *API) SetMessagesAdminOnly(ctx context.Context, session, groupID string, request AdminOnlySettings) error {
 	return a.client.Put(ctx, groupPath(session, groupID)+"/settings/security/messages-admin-only", request, nil, nil)
 }
 
+// GetMessagesAdminOnly reports whether only admins can send messages to the group.
 func (a *API) GetMessagesAdminOnly(ctx context.Context, session, groupID string) (*AdminOnlySettings, error) {
 	path := groupPath(session, groupID) + "/settings/security/messages-admin-only"
 
 	return getResponse[*AdminOnlySettings](ctx, a.client, path, nil)
 }
 
+// SetMemberAddMode updates who can add members to the group.
 func (a *API) SetMemberAddMode(ctx context.Context, session, groupID string, request MemberAddSettings) error {
 	return a.client.Put(ctx, groupPath(session, groupID)+"/settings/security/member-add-mode", request, nil, nil)
 }
 
+// GetMemberAddMode returns the group's policy for adding members.
 func (a *API) GetMemberAddMode(ctx context.Context, session, groupID string) (*MemberAddSettings, error) {
 	path := groupPath(session, groupID) + "/settings/security/member-add-mode"
 
 	return getResponse[*MemberAddSettings](ctx, a.client, path, nil)
 }
 
+// SetMemberShareHistoryMode updates the group's setting for sharing message history with new members.
 func (a *API) SetMemberShareHistoryMode(
 	ctx context.Context,
 	session, groupID string,
@@ -114,6 +136,7 @@ func (a *API) SetMemberShareHistoryMode(
 	return sendResponse[bool](ctx, a.client.Put, path, request)
 }
 
+// GetMemberShareHistoryMode returns the group's setting for sharing message history with new members.
 func (a *API) GetMemberShareHistoryMode(
 	ctx context.Context,
 	session, groupID string,
@@ -123,6 +146,7 @@ func (a *API) GetMemberShareHistoryMode(
 	return getResponse[*MemberShareHistorySettings](ctx, a.client, path, nil)
 }
 
+// SetMembershipApproval sets whether joining the group requires approval.
 func (a *API) SetMembershipApproval(
 	ctx context.Context,
 	session, groupID string,
@@ -133,118 +157,11 @@ func (a *API) SetMembershipApproval(
 	return sendResponse[bool](ctx, a.client.Put, path, request)
 }
 
+// GetMembershipApproval reports whether joining the group requires approval.
 func (a *API) GetMembershipApproval(ctx context.Context, session, groupID string) (*MembershipApprovalSettings, error) {
 	path := groupPath(session, groupID) + "/settings/security/membership-approval"
 
 	return getResponse[*MembershipApprovalSettings](ctx, a.client, path, nil)
-}
-
-func (a *API) JoinRequests(ctx context.Context, session, groupID string) ([]JoinRequestInfo, error) {
-	return getResponse[[]JoinRequestInfo](ctx, a.client, groupPath(session, groupID)+"/participants/join-requests", nil)
-}
-
-func (a *API) ApproveJoinRequests(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) ([]JoinRequestResult, error) {
-	path := groupPath(session, groupID) + "/participants/join-requests/approve"
-
-	return sendResponse[[]JoinRequestResult](ctx, a.client.Post, path, request)
-}
-
-func (a *API) RejectJoinRequests(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) ([]JoinRequestResult, error) {
-	path := groupPath(session, groupID) + "/participants/join-requests/reject"
-
-	return sendResponse[[]JoinRequestResult](ctx, a.client.Post, path, request)
-}
-
-func (a *API) InviteCode(ctx context.Context, session, groupID string) (string, error) {
-	var body string
-
-	err := a.client.Get(ctx, groupPath(session, groupID)+"/invite-code", &body, nil)
-
-	return decodeInviteCode(body, err)
-}
-
-func (a *API) RevokeInviteCode(ctx context.Context, session, groupID string) (string, error) {
-	var body string
-
-	err := a.client.Post(ctx, groupPath(session, groupID)+"/invite-code/revoke", nil, &body, nil)
-
-	return decodeInviteCode(body, err)
-}
-
-func (a *API) Participants(ctx context.Context, session, groupID string) (json.RawMessage, error) {
-	return getResponse[json.RawMessage](ctx, a.client, groupPath(session, groupID)+"/participants", nil)
-}
-
-func (a *API) ParticipantsV2(ctx context.Context, session, groupID string) ([]GroupParticipant, error) {
-	return getResponse[[]GroupParticipant](ctx, a.client, groupPath(session, groupID)+"/participants/v2", nil)
-}
-
-func (a *API) ParticipantTags(ctx context.Context, session, groupID string) ([]ParticipantTag, error) {
-	return getResponse[[]ParticipantTag](ctx, a.client, groupPath(session, groupID)+"/participants/v2/tags", nil)
-}
-
-func (a *API) MyParticipantTag(ctx context.Context, session, groupID string) (*ParticipantTag, error) {
-	return getResponse[*ParticipantTag](ctx, a.client, groupPath(session, groupID)+"/participants/v2/tags/my", nil)
-}
-
-func (a *API) SetMyParticipantTag(
-	ctx context.Context,
-	session, groupID string,
-	request MemberTagRequest,
-) (bool, error) {
-	return sendResponse[bool](ctx, a.client.Put, groupPath(session, groupID)+"/participants/v2/tags/my", request)
-}
-
-func (a *API) ParticipantTag(
-	ctx context.Context,
-	session, groupID string,
-	participantID string,
-) (*ParticipantTag, error) {
-	path := groupPath(session, groupID) + "/participants/v2/tags/" + apipath.Segment(participantID)
-
-	return getResponse[*ParticipantTag](ctx, a.client, path, nil)
-}
-
-func (a *API) AddParticipants(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) (json.RawMessage, error) {
-	return sendResponse[json.RawMessage](ctx, a.client.Post, groupPath(session, groupID)+"/participants/add", request)
-}
-
-func (a *API) RemoveParticipants(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) (json.RawMessage, error) {
-	path := groupPath(session, groupID) + "/participants/remove"
-
-	return sendResponse[json.RawMessage](ctx, a.client.Post, path, request)
-}
-
-func (a *API) PromoteParticipants(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) (json.RawMessage, error) {
-	return sendResponse[json.RawMessage](ctx, a.client.Post, groupPath(session, groupID)+"/admin/promote", request)
-}
-
-func (a *API) DemoteParticipants(
-	ctx context.Context,
-	session, groupID string,
-	request ParticipantsRequest,
-) (json.RawMessage, error) {
-	return sendResponse[json.RawMessage](ctx, a.client.Post, groupPath(session, groupID)+"/admin/demote", request)
 }
 
 func groupsPath(session string) string {
