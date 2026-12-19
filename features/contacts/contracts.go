@@ -30,3 +30,20 @@ type NumberExistResult struct {
 type Result struct {
 	Success bool `json:"success"`
 }
+
+// ListLIDsOptions controls pagination for the list of known LID mappings.
+type ListLIDsOptions struct {
+	Limit  *int
+	Offset *int
+}
+
+// LIDMapping pairs a linked ID with a phone-number chat ID. Either field may be absent.
+type LIDMapping struct {
+	LID *string `json:"lid"`
+	PN  *string `json:"pn"`
+}
+
+// LIDCountResponse reports the number of linked IDs known to a session.
+type LIDCountResponse struct {
+	Count int `json:"count"`
+}

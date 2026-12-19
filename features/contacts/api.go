@@ -100,6 +100,52 @@ func (a *API) Update(ctx context.Context, session, chatID string, request Update
 	return result, err
 }
 
+// ListLIDs lists the session's known mappings between linked IDs and phone-number chat IDs.
+// Nil pagination options let WAHA apply its defaults of 100 results and offset 0.
+func (a *API) ListLIDs(ctx context.Context, session string, opts ListLIDsOptions) ([]LIDMapping, error) {
+	query := make(url.Values)
+	if opts.Limit != nil {
+		query.Set("limit", strconv.Itoa(*opts.Limit))
+	}
+
+	if opts.Offset != nil {
+		query.Set("offset", strconv.Itoa(*opts.Offset))
+	}
+
+	var result []LIDMapping
+
+	err := a.client.Get(ctx, lidsPath(session), &result, &httpclient.RequestOptions{Query: query})
+
+	return result, err
+}
+
+// CountLIDs returns the number of linked IDs known to the session.
+func (a *API) CountLIDs(ctx context.Context, session string) (*LIDCountResponse, error) {
+	var result *LIDCountResponse
+
+	err := a.client.Get(ctx, lidsPath(session)+"/count", &result, nil)
+
+	return result, err
+}
+
+// GetPhoneByLID looks up the phone-number chat ID for a linked ID such as "123@lid".
+func (a *API) GetPhoneByLID(ctx context.Context, session, lid string) (*LIDMapping, error) {
+	var result *LIDMapping
+
+	err := a.client.Get(ctx, lidsPath(session)+"/"+apipath.Segment(lid), &result, nil)
+
+	return result, err
+}
+
+// GetLIDByPhone looks up the linked ID for a phone-number chat ID such as "123@c.us".
+func (a *API) GetLIDByPhone(ctx context.Context, session, phoneNumber string) (*LIDMapping, error) {
+	var result *LIDMapping
+
+	err := a.client.Get(ctx, lidsPath(session)+"/pn/"+apipath.Segment(phoneNumber), &result, nil)
+
+	return result, err
+}
+
 func (a *API) getJSON(ctx context.Context, path string, query url.Values) (json.RawMessage, error) {
 	var result json.RawMessage
 
@@ -114,4 +160,8 @@ func contactQuery(session, contactID string) url.Values {
 
 func sessionContactPath(session, id string) string {
 	return "/api/" + apipath.Segment(session) + "/contacts/" + apipath.Segment(id)
+}
+
+func lidsPath(session string) string {
+	return "/api/" + apipath.Segment(session) + "/lids"
 }

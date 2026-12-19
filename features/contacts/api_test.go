@@ -63,3 +63,55 @@ func TestSDKWriteContacts(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSDKListLIDs(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/team%2Fprod/lids?limit=10&offset=0",
+		Status: http.StatusOK, Response: `[{"lid":"123@lid","pn":"456@c.us"},{"lid":"789@lid","pn":null}]`,
+	})
+	limit, offset := 10, 0
+	result, err := client.Contacts.ListLIDs(context.Background(), "team/prod", contacts.ListLIDsOptions{
+		Limit: &limit, Offset: &offset,
+	})
+	if err != nil || len(result) != 2 {
+		t.Fatalf("ListLIDs = %+v, %v", result, err)
+	}
+
+	if result[0].LID == nil || *result[0].LID != "123@lid" ||
+		result[0].PN == nil || *result[0].PN != "456@c.us" || result[1].PN != nil {
+		t.Fatalf("unexpected LID mappings: %+v", result)
+	}
+}
+
+func TestSDKCountLIDs(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/default/lids/count",
+		Status: http.StatusOK, Response: `{"count":2}`,
+	})
+	result, err := client.Contacts.CountLIDs(context.Background(), "default")
+	if err != nil || result == nil || result.Count != 2 {
+		t.Fatalf("CountLIDs = %+v, %v", result, err)
+	}
+}
+
+func TestSDKGetPhoneByLID(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/default/lids/123@lid",
+		Status: http.StatusOK, Response: `{"lid":"123@lid","pn":"456@c.us"}`,
+	})
+	result, err := client.Contacts.GetPhoneByLID(context.Background(), "default", "123@lid")
+	if err != nil || result == nil || result.PN == nil || *result.PN != "456@c.us" {
+		t.Fatalf("GetPhoneByLID = %+v, %v", result, err)
+	}
+}
+
+func TestSDKGetLIDByPhone(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/default/lids/pn/456@c.us",
+		Status: http.StatusOK, Response: `{"lid":"123@lid","pn":"456@c.us"}`,
+	})
+	result, err := client.Contacts.GetLIDByPhone(context.Background(), "default", "456@c.us")
+	if err != nil || result == nil || result.LID == nil || *result.LID != "123@lid" {
+		t.Fatalf("GetLIDByPhone = %+v, %v", result, err)
+	}
+}
