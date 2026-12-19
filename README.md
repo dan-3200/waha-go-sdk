@@ -72,6 +72,7 @@ func main() {
 | `client.Channels` | Criar, consultar, excluir e buscar canais, pré-visualizar mensagens, seguir canais e gerenciar notificações |
 | `client.Contacts` | Listar, consultar, atualizar e bloquear contatos, verificar números e consultar mapeamentos de LID |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
+| `client.Labels` | Criar, atualizar e excluir etiquetas, gerenciar etiquetas de chats e listar chats por etiqueta |
 | `client.Presence` | Atualizar, consultar e assinar presença |
 | `client.Server` | Consultar ping, saúde, versão, ambiente e status, encerrar o servidor e coletar diagnósticos |
 | `webhooks.NewHandler` | Receber mensagens com validação HMAC e deduplicação |
