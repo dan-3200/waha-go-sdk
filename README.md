@@ -68,12 +68,15 @@ func main() {
 | `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
 | `client.APIKeys` | Listar, criar, atualizar e revogar chaves, incluindo chaves de mídia e controle por sessão |
 | `client.Apps` | Listar, criar, consultar e excluir apps, atualizar configurações e limpar dados armazenados |
-| `client.Apps.PhoneNumbers` e `client.Apps.BrazilianPhoneNumbers` | Consultar e limpar os caches de números, incluindo o app do Brasil |
+| `client.Apps.PhoneNumbers`, `BrazilianPhoneNumbers`, `ArgentinePhoneNumbers` e `MexicanPhoneNumbers` | Consultar e limpar os caches de números |
+| `client.Apps.MCP` | Enviar mensagens JSON-RPC ao endpoint MCP e receber JSON ou eventos SSE |
 | `client.Auth` | Parear por QR, código ou passkey e capturar a tela da sessão |
+| `client.Calls` | Rejeitar chamadas recebidas |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
 | `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
 | `client.Channels` | Criar, consultar, excluir e buscar canais, pré-visualizar mensagens, seguir canais e gerenciar notificações |
 | `client.Contacts` | Listar, consultar, atualizar e bloquear contatos, verificar números e consultar mapeamentos de LID |
+| `client.Events` | Enviar eventos em chats do WhatsApp |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
 | `client.Labels` | Criar, atualizar e excluir etiquetas, gerenciar etiquetas de chats e listar chats por etiqueta |
 | `client.Media` | Converter áudio para Ogg Opus e vídeo para MP4, com retorno binário ou Base64 |

@@ -6,9 +6,11 @@ import (
 	"github.com/dan-3200/waha-go-sdk/features/apikeys"
 	"github.com/dan-3200/waha-go-sdk/features/apps"
 	"github.com/dan-3200/waha-go-sdk/features/auth"
+	"github.com/dan-3200/waha-go-sdk/features/calls"
 	"github.com/dan-3200/waha-go-sdk/features/channels"
 	"github.com/dan-3200/waha-go-sdk/features/chats"
 	"github.com/dan-3200/waha-go-sdk/features/contacts"
+	"github.com/dan-3200/waha-go-sdk/features/events"
 	"github.com/dan-3200/waha-go-sdk/features/groups"
 	"github.com/dan-3200/waha-go-sdk/features/labels"
 	"github.com/dan-3200/waha-go-sdk/features/media"
@@ -38,10 +40,12 @@ type Client struct {
 	APIKeys  *apikeys.API
 	Apps     *apps.API
 	Auth     *auth.API
+	Calls    *calls.API
 	Channels *channels.API
 	Messages *messages.API
 	Chats    *chats.API
 	Contacts *contacts.API
+	Events   *events.API
 	Groups   *groups.API
 	Labels   *labels.API
 	Media    *media.API
@@ -64,10 +68,12 @@ func NewClient(opts ClientOptions) (*Client, error) {
 		APIKeys:  apikeys.New(transport),
 		Apps:     apps.New(transport),
 		Auth:     auth.New(transport),
+		Calls:    calls.New(transport),
 		Channels: channels.New(transport),
 		Messages: messages.New(transport),
 		Chats:    chats.New(transport),
 		Contacts: contacts.New(transport),
+		Events:   events.New(transport),
 		Groups:   groups.New(transport),
 		Labels:   labels.New(transport),
 		Media:    media.New(transport),

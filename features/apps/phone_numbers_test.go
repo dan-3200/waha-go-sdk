@@ -21,6 +21,12 @@ func TestPhoneNumberCaches(t *testing.T) {
 		{apps.NameBrazilianPhoneNumbers, func(c *waha.Client) *apps.PhoneNumberCacheAPI {
 			return c.Apps.BrazilianPhoneNumbers
 		}},
+		{apps.NameArgentinePhoneNumbers, func(c *waha.Client) *apps.PhoneNumberCacheAPI {
+			return c.Apps.ArgentinePhoneNumbers
+		}},
+		{apps.NameMexicanPhoneNumbers, func(c *waha.Client) *apps.PhoneNumberCacheAPI {
+			return c.Apps.MexicanPhoneNumbers
+		}},
 	} {
 		t.Run(test.app, func(t *testing.T) {
 			checkPhoneNumberCache(t, test.app, test.cache)

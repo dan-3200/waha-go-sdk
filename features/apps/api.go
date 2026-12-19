@@ -17,6 +17,10 @@ type API struct {
 	PhoneNumbers *PhoneNumberCacheAPI
 	// BrazilianPhoneNumbers manages the cache of the Brazilian phone-numbers app.
 	BrazilianPhoneNumbers *PhoneNumberCacheAPI
+	// ArgentinePhoneNumbers manages the cache of the Argentine phone-numbers app.
+	ArgentinePhoneNumbers *PhoneNumberCacheAPI
+	// MexicanPhoneNumbers manages the cache of the Mexican phone-numbers app.
+	MexicanPhoneNumbers *PhoneNumberCacheAPI
 
 	client *httpclient.Client
 }
@@ -27,6 +31,8 @@ func New(client *httpclient.Client) *API {
 		client:                client,
 		PhoneNumbers:          &PhoneNumberCacheAPI{client: client, path: appPath(NamePhoneNumbers)},
 		BrazilianPhoneNumbers: &PhoneNumberCacheAPI{client: client, path: appPath(NameBrazilianPhoneNumbers)},
+		ArgentinePhoneNumbers: &PhoneNumberCacheAPI{client: client, path: appPath(NameArgentinePhoneNumbers)},
+		MexicanPhoneNumbers:   &PhoneNumberCacheAPI{client: client, path: appPath(NameMexicanPhoneNumbers)},
 	}
 }
 

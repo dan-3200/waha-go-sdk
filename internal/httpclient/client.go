@@ -20,11 +20,12 @@ type ClientOptions struct {
 	HTTPClient *http.Client
 }
 
-// RequestOptions sets query parameters and content negotiation headers.
+// RequestOptions sets query parameters and request headers.
 type RequestOptions struct {
 	Query       url.Values
 	ContentType string
 	Accept      string
+	Headers     http.Header
 }
 
 // Client sends HTTP requests to a WAHA server.
@@ -76,6 +77,16 @@ func (c *Client) Post(ctx context.Context, path string, body, out any, opts *Req
 	return c.request(ctx, http.MethodPost, path, body, out, opts)
 }
 
+// PostResponse returns an open response body on success. The caller must close it.
+func (c *Client) PostResponse(
+	ctx context.Context,
+	path string,
+	body any,
+	opts *RequestOptions,
+) (*http.Response, error) {
+	return c.do(ctx, http.MethodPost, path, body, opts)
+}
+
 func (c *Client) Put(ctx context.Context, path string, body, out any, opts *RequestOptions) error {
 	return c.request(ctx, http.MethodPut, path, body, out, opts)
 }
@@ -87,13 +98,25 @@ func (c *Client) Delete(ctx context.Context, path string, body, out any, opts *R
 // Pass nil as out to discard the response, *string for text, *[]byte for raw
 // bytes, or a pointer to a Go value to decode JSON.
 func (c *Client) request(ctx context.Context, method, path string, body, out any, opts *RequestOptions) error {
+	resp, err := c.do(ctx, method, path, body, opts)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	return decodeBody(resp.Body, out)
+}
+
+func (c *Client) do(ctx context.Context, method, path string, body any, opts *RequestOptions) (*http.Response, error) {
 	target, err := url.ParseRequestURI(path)
 	if err != nil || !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//") {
-		return errors.New("waha: request path must start with a single slash")
+		return nil, errors.New("waha: request path must start with a single slash")
 	}
 	query, err := url.ParseQuery(target.RawQuery)
 	if err != nil {
-		return fmt.Errorf("waha: invalid request query: %w", err)
+		return nil, fmt.Errorf("waha: invalid request query: %w", err)
 	}
 	if opts != nil {
 		for name, values := range opts.Query {
@@ -104,34 +127,46 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 
 	reader, contentType, err := encodeBody(body, opts)
 	if err != nil {
-		return fmt.Errorf("waha: encode request: %w", err)
+		return nil, fmt.Errorf("waha: encode request: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+target.String(), reader)
 	if err != nil {
-		return fmt.Errorf("waha: build request: %w", err)
+		return nil, fmt.Errorf("waha: build request: %w", err)
 	}
-	req.Header.Set("X-Api-Key", c.apiKey)
-	if opts != nil && opts.Accept != "" {
-		req.Header.Set("Accept", opts.Accept)
-	}
-
-	if contentType != "" {
-		req.Header.Set("Content-Type", contentType)
-	}
+	req.Header = requestHeaders(opts, c.apiKey, contentType)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("waha: send %s %s: %w", method, target.EscapedPath(), err)
+		return nil, fmt.Errorf("waha: send %s %s: %w", method, target.EscapedPath(), err)
 	}
-	defer func() {
-		_ = resp.Body.Close()
-	}()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return &HTTPError{Method: method, Path: target.EscapedPath(), StatusCode: resp.StatusCode}
+		_ = resp.Body.Close()
+
+		return nil, &HTTPError{Method: method, Path: target.EscapedPath(), StatusCode: resp.StatusCode}
 	}
 
-	return decodeBody(resp.Body, out)
+	return resp, nil
+}
+
+func requestHeaders(opts *RequestOptions, apiKey, contentType string) http.Header {
+	headers := make(http.Header)
+	if opts != nil {
+		if opts.Headers != nil {
+			headers = opts.Headers.Clone()
+		}
+
+		if opts.Accept != "" {
+			headers.Set("Accept", opts.Accept)
+		}
+	}
+
+	headers.Set("X-Api-Key", apiKey)
+	if contentType != "" {
+		headers.Set("Content-Type", contentType)
+	}
+
+	return headers
 }
 
 func encodeBody(body any, opts *RequestOptions) (io.Reader, string, error) {
