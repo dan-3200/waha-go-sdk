@@ -35,6 +35,29 @@ type OverviewOptions struct {
 	IDs    []string
 }
 
+type OverviewRequest struct {
+	Pagination OverviewPagination `json:"pagination"`
+	Filter     *OverviewFilter    `json:"filter,omitempty"`
+}
+
+type OverviewPagination struct {
+	Merge  *bool `json:"merge,omitempty"`
+	Limit  *int  `json:"limit,omitempty"`
+	Offset *int  `json:"offset,omitempty"`
+}
+
+type OverviewFilter struct {
+	IDs []string `json:"ids,omitempty"`
+}
+
+type PictureOptions struct {
+	Refresh *bool
+}
+
+type PictureResponse struct {
+	URL string `json:"url"`
+}
+
 type ChatSummary struct {
 	ID          string          `json:"id"`
 	Name        *string         `json:"name"`

@@ -68,7 +68,7 @@ func main() {
 | `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
 | `client.Auth` | Parear por QR, código ou passkey |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
-| `client.Chats` | Listar e arquivar chats, consultar visão geral, controlar leitura, consultar, editar, excluir e fixar mensagens |
+| `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
 | `client.Contacts` | Listar e consultar contatos, verificar números, atualizar e bloquear |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
 | `client.Presence` | Atualizar, consultar e assinar presença |

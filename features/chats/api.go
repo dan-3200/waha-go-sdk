@@ -88,6 +88,37 @@ func (a *API) Overview(ctx context.Context, session string, opts OverviewOptions
 	return result, err
 }
 
+// OverviewWithBody requests a chat overview using POST, which supports long lists of chat IDs.
+func (a *API) OverviewWithBody(ctx context.Context, session string, request OverviewRequest) ([]ChatSummary, error) {
+	var result []ChatSummary
+
+	err := a.client.Post(ctx, chatPath(session)+"/overview", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) Picture(ctx context.Context, session, chatID string, opts PictureOptions) (*PictureResponse, error) {
+	query := make(url.Values)
+	setOptional(query, "refresh", opts.Refresh, strconv.FormatBool)
+
+	var result *PictureResponse
+
+	path := chatIDPath(session, chatID) + "/picture"
+	err := a.client.Get(ctx, path, &result, &httpclient.RequestOptions{Query: query})
+
+	return result, err
+}
+
+// Delete deletes the chat.
+func (a *API) Delete(ctx context.Context, session, chatID string) error {
+	return a.client.Delete(ctx, chatIDPath(session, chatID), nil, nil, nil)
+}
+
+// ClearMessages deletes all messages in the chat.
+func (a *API) ClearMessages(ctx context.Context, session, chatID string) error {
+	return a.client.Delete(ctx, chatMessagesPath(session, chatID), nil, nil, nil)
+}
+
 func (a *API) ReadMessages(
 	ctx context.Context,
 	session, chatID string,
