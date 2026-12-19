@@ -68,6 +68,7 @@ func main() {
 | `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
 | `client.APIKeys` | Listar, criar, atualizar e revogar chaves, incluindo chaves de mídia e controle por sessão |
 | `client.Apps` | Listar, criar, consultar e excluir apps, atualizar configurações e limpar dados armazenados |
+| `client.Apps.PhoneNumbers` e `client.Apps.BrazilianPhoneNumbers` | Consultar e limpar os caches de números, incluindo o app do Brasil |
 | `client.Auth` | Parear por QR, código ou passkey e capturar a tela da sessão |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
 | `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
@@ -75,7 +76,10 @@ func main() {
 | `client.Contacts` | Listar, consultar, atualizar e bloquear contatos, verificar números e consultar mapeamentos de LID |
 | `client.Groups` | Gerenciar grupos, convites, configurações, participantes e solicitações |
 | `client.Labels` | Criar, atualizar e excluir etiquetas, gerenciar etiquetas de chats e listar chats por etiqueta |
+| `client.Media` | Converter áudio para Ogg Opus e vídeo para MP4, com retorno binário ou Base64 |
 | `client.Presence` | Atualizar, consultar e assinar presença |
+| `client.Profile` | Consultar o perfil da sessão, atualizar nome e recado, definir e remover a foto |
+| `client.Proxy` | Consultar a URL de um proxy informado na requisição e testar conexão, HTTP, IP de saída e WebSocket |
 | `client.Server` | Consultar ping, saúde, versão, ambiente e status, encerrar o servidor e coletar diagnósticos |
 | `client.Status` | Publicar status do WhatsApp em texto, imagem, áudio e vídeo, gerar IDs e excluir publicações |
 | `webhooks.NewHandler` | Receber mensagens com validação HMAC e deduplicação |

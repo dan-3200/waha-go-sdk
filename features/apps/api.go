@@ -13,12 +13,21 @@ const basePath = "/api/apps"
 
 // API manages WAHA app configurations and storage.
 type API struct {
+	// PhoneNumbers manages the cache of the general phone-numbers app.
+	PhoneNumbers *PhoneNumberCacheAPI
+	// BrazilianPhoneNumbers manages the cache of the Brazilian phone-numbers app.
+	BrazilianPhoneNumbers *PhoneNumberCacheAPI
+
 	client *httpclient.Client
 }
 
 // New creates the Apps API with the shared WAHA HTTP client.
 func New(client *httpclient.Client) *API {
-	return &API{client: client}
+	return &API{
+		client:                client,
+		PhoneNumbers:          &PhoneNumberCacheAPI{client: client, path: appPath(NamePhoneNumbers)},
+		BrazilianPhoneNumbers: &PhoneNumberCacheAPI{client: client, path: appPath(NameBrazilianPhoneNumbers)},
+	}
 }
 
 // List returns the apps configured for the session as raw JSON.

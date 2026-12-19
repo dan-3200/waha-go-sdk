@@ -11,8 +11,11 @@ import (
 	"github.com/dan-3200/waha-go-sdk/features/contacts"
 	"github.com/dan-3200/waha-go-sdk/features/groups"
 	"github.com/dan-3200/waha-go-sdk/features/labels"
+	"github.com/dan-3200/waha-go-sdk/features/media"
 	"github.com/dan-3200/waha-go-sdk/features/messages"
 	"github.com/dan-3200/waha-go-sdk/features/presence"
+	"github.com/dan-3200/waha-go-sdk/features/profile"
+	"github.com/dan-3200/waha-go-sdk/features/proxy"
 	"github.com/dan-3200/waha-go-sdk/features/server"
 	"github.com/dan-3200/waha-go-sdk/features/sessions"
 	"github.com/dan-3200/waha-go-sdk/features/status"
@@ -41,7 +44,10 @@ type Client struct {
 	Contacts *contacts.API
 	Groups   *groups.API
 	Labels   *labels.API
+	Media    *media.API
 	Presence *presence.API
+	Profile  *profile.API
+	Proxy    *proxy.API
 	Server   *server.API
 	Status   *status.API
 }
@@ -64,7 +70,10 @@ func NewClient(opts ClientOptions) (*Client, error) {
 		Contacts: contacts.New(transport),
 		Groups:   groups.New(transport),
 		Labels:   labels.New(transport),
+		Media:    media.New(transport),
 		Presence: presence.New(transport),
+		Profile:  profile.New(transport),
+		Proxy:    proxy.New(transport),
 		Server:   server.New(transport),
 		Status:   status.New(transport),
 	}, nil
