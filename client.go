@@ -3,6 +3,8 @@ package waha
 import (
 	"net/http"
 
+	"github.com/dan-3200/waha-go-sdk/features/apikeys"
+	"github.com/dan-3200/waha-go-sdk/features/apps"
 	"github.com/dan-3200/waha-go-sdk/features/auth"
 	"github.com/dan-3200/waha-go-sdk/features/channels"
 	"github.com/dan-3200/waha-go-sdk/features/chats"
@@ -29,6 +31,8 @@ type ClientOptions struct {
 // Client provides access to the WAHA APIs through a shared HTTP adapter.
 type Client struct {
 	Sessions *sessions.API
+	APIKeys  *apikeys.API
+	Apps     *apps.API
 	Auth     *auth.API
 	Channels *channels.API
 	Messages *messages.API
@@ -49,6 +53,8 @@ func NewClient(opts ClientOptions) (*Client, error) {
 
 	return &Client{
 		Sessions: sessions.New(transport),
+		APIKeys:  apikeys.New(transport),
+		Apps:     apps.New(transport),
 		Auth:     auth.New(transport),
 		Channels: channels.New(transport),
 		Messages: messages.New(transport),

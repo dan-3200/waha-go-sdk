@@ -66,6 +66,8 @@ func main() {
 | API | Operações disponíveis |
 | --- | --- |
 | `client.Sessions` | Criar, consultar e controlar sessões, configurar webhooks e diagnosticar proxy |
+| `client.APIKeys` | Listar, criar, atualizar e revogar chaves, incluindo chaves de mídia e controle por sessão |
+| `client.Apps` | Listar, criar, consultar e excluir apps, atualizar configurações e limpar dados armazenados |
 | `client.Auth` | Parear por QR, código ou passkey e capturar a tela da sessão |
 | `client.Messages` | Enviar texto, mídia, figurinhas, localização, contatos, links com prévia e listas interativas, criar e votar em enquetes, responder a botões, gerar IDs, encaminhar, reagir, favoritar, confirmar leitura e indicar digitação |
 | `client.Chats` | Listar, arquivar e excluir chats, consultar visão geral e foto, controlar leitura, consultar, editar, excluir e fixar mensagens, limpar histórico |
