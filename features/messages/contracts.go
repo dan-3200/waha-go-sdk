@@ -1,6 +1,9 @@
 package messages
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // File describes media supplied by URL or Base64 data. Set Filename when
 // sending video or Base64 voice data.
@@ -66,6 +69,58 @@ type Message struct {
 	IsGroupStatus bool            `json:"isGroupStatus"`
 	Data          json.RawMessage `json:"_data"`
 	ReplyTo       *ReplyToMessage `json:"replyTo"`
+}
+
+// UnmarshalJSON normalizes WEBJS message IDs to the same string used by other engines.
+func (m *Message) UnmarshalJSON(data []byte) error {
+	type message Message
+
+	decoded := message(*m)
+	wire := struct {
+		*message
+		ID json.RawMessage `json:"id"`
+	}{message: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+
+	if len(wire.ID) != 0 {
+		id, err := decodeMessageID(wire.ID)
+		if err != nil {
+			return fmt.Errorf("decode message id: %w", err)
+		}
+
+		decoded.ID = id
+	}
+
+	*m = Message(decoded)
+
+	return nil
+}
+
+func decodeMessageID(raw json.RawMessage) (string, error) {
+	if raw[0] == '{' {
+		var id struct {
+			Legacy     string `json:"_serialized"`
+			Serialized string `json:"serialized"`
+		}
+
+		if err := json.Unmarshal(raw, &id); err != nil {
+			return "", err
+		}
+
+		if id.Serialized != "" {
+			return id.Serialized, nil
+		}
+
+		return id.Legacy, nil
+	}
+
+	var id string
+
+	err := json.Unmarshal(raw, &id)
+
+	return id, err
 }
 
 type Media struct {

@@ -51,3 +51,27 @@ func TestSDKSend(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSendTextNormalizesWEBJSID(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		id   string
+	}{
+		{name: "legacy field", id: `{"id":"ABC","_serialized":"true_chat_ABC"}`},
+		{name: "current field", id: `{"id":"ABC","serialized":"true_chat_ABC"}`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			client := httpmock.NewClient(t, httpmock.Exchange{
+				Method: http.MethodPost, Path: "/api/sendText", Status: http.StatusCreated,
+				Body:     `{"session":"default","chatId":"chat","text":"Oi"}`,
+				Response: `{"id":` + test.id + `,"body":"Oi","ack":2}`,
+			})
+			result, err := client.Messages.SendText(context.Background(), messages.TextRequest{
+				Session: "default", ChatID: "chat", Text: "Oi",
+			})
+			if err != nil || result == nil || result.ID != "true_chat_ABC" || result.Body != "Oi" || result.Ack != 2 {
+				t.Fatalf("SendText = %+v, %v", result, err)
+			}
+		})
+	}
+}
