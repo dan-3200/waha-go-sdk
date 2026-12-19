@@ -155,3 +155,49 @@ type ReplyToMessage struct {
 	Media       *Media          `json:"media"`
 	Data        json.RawMessage `json:"_data"`
 }
+
+type ChatRequest struct {
+	Session string `json:"session"`
+	ChatID  string `json:"chatId"`
+}
+
+type ForwardRequest struct {
+	ChatRequest
+	MessageID string `json:"messageId"`
+	ID        string `json:"id,omitempty"`
+}
+
+type ReceiptType string
+
+const (
+	ReceiptRead   ReceiptType = "read"
+	ReceiptPlayed ReceiptType = "played"
+)
+
+type SeenRequest struct {
+	ChatRequest
+	MessageIDs  []string    `json:"messageIds,omitempty"`
+	Participant string      `json:"participant,omitempty"`
+	Type        ReceiptType `json:"type,omitempty"`
+}
+
+type ReactionRequest struct {
+	Session   string `json:"session"`
+	MessageID string `json:"messageId"`
+	Reaction  string `json:"reaction"`
+}
+
+type StarRequest struct {
+	ChatRequest
+	MessageID string `json:"messageId"`
+	Star      bool   `json:"star"`
+}
+
+type LocationRequest struct {
+	ChatRequest
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+	Title     string  `json:"title"`
+	ID        string  `json:"id,omitempty"`
+	ReplyTo   string  `json:"reply_to,omitempty"`
+}

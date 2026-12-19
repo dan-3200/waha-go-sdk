@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/dan-3200/waha-go-sdk/internal/apipath"
 	"github.com/dan-3200/waha-go-sdk/internal/httpclient"
 )
 
@@ -49,4 +50,100 @@ func (a *API) SendVoice(ctx context.Context, request VoiceRequest) (json.RawMess
 
 func (a *API) SendVideo(ctx context.Context, request VideoRequest) error {
 	return a.client.Post(ctx, "/api/sendVideo", request, nil, nil)
+}
+
+func (a *API) Forward(ctx context.Context, request ForwardRequest) (*Message, error) {
+	var result *Message
+
+	err := a.client.Post(ctx, "/api/forwardMessage", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) SendSeen(ctx context.Context, request SeenRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, "/api/sendSeen", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) StartTyping(ctx context.Context, request ChatRequest) error {
+	return a.client.Post(ctx, "/api/startTyping", request, nil, nil)
+}
+
+func (a *API) StopTyping(ctx context.Context, request ChatRequest) error {
+	return a.client.Post(ctx, "/api/stopTyping", request, nil, nil)
+}
+
+// React sets a reaction. An empty Reaction removes it.
+func (a *API) React(ctx context.Context, request ReactionRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Put(ctx, "/api/reaction", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) Star(ctx context.Context, request StarRequest) error {
+	return a.client.Put(ctx, "/api/star", request, nil, nil)
+}
+
+func (a *API) SendLocation(ctx context.Context, request LocationRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, "/api/sendLocation", request, &result, nil)
+
+	return result, err
+}
+
+// SendSticker sends a WebP image. WAHA expects the file to already be in WebP format.
+func (a *API) SendSticker(ctx context.Context, request StickerRequest) error {
+	return a.client.Post(ctx, "/api/sendSticker", request, nil, nil)
+}
+
+func (a *API) SendLinkCustomPreview(ctx context.Context, request LinkCustomPreviewRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, "/api/send/link-custom-preview", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) SendList(ctx context.Context, request ListRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, "/api/sendList", request, &result, nil)
+
+	return result, err
+}
+
+// SendPoll preserves the response JSON, including the poll message ID when returned by WAHA.
+func (a *API) SendPoll(ctx context.Context, request PollRequest) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, "/api/sendPoll", request, &result, nil)
+
+	return result, err
+}
+
+func (a *API) SendPollVote(ctx context.Context, request PollVoteRequest) error {
+	return a.client.Post(ctx, "/api/sendPollVote", request, nil, nil)
+}
+
+func (a *API) SendContactVCard(ctx context.Context, request ContactVCardRequest) error {
+	return a.client.Post(ctx, "/api/sendContactVcard", request, nil, nil)
+}
+
+func (a *API) SendButtonReply(ctx context.Context, request ButtonReplyRequest) error {
+	return a.client.Post(ctx, "/api/send/buttons/reply", request, nil, nil)
+}
+
+func (a *API) NewMessageID(ctx context.Context, session string) (*NewMessageIDResponse, error) {
+	var result *NewMessageIDResponse
+
+	path := "/api/" + apipath.Segment(session) + "/new-message-id"
+	err := a.client.Get(ctx, path, &result, nil)
+
+	return result, err
 }

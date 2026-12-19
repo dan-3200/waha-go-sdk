@@ -40,3 +40,47 @@ func TestSDKReadMessages(t *testing.T) {
 		t.Fatalf("GetMessage = %+v, %v", msg, err)
 	}
 }
+
+func TestSDKChatOverview(t *testing.T) {
+	merge := false
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/default/chats/overview?ids=a%40lid&ids=b%40lid&merge=false",
+		Status:   http.StatusOK,
+		Response: `[{"id":"a@lid","name":null,"picture":null,"lastMessage":{"engineField":true},"_chat":{}}]`,
+	})
+	result, err := client.Chats.Overview(context.Background(), "default", chats.OverviewOptions{
+		Merge: &merge, IDs: []string{"a@lid", "b@lid"},
+	})
+	if err != nil || len(result) != 1 || result[0].ID != "a@lid" || result[0].Name != nil ||
+		string(result[0].LastMessage) != `{"engineField":true}` {
+		t.Fatalf("Overview = %+v, %v", result, err)
+	}
+}
+
+func TestSDKReadChatMessages(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPost, Path: "/api/default/chats/a%2Fb/messages/read?days=0&messages=30",
+		Status: http.StatusCreated, Response: `{"ids":["msg"]}`,
+	})
+	days, count := 0, 30
+	result, err := client.Chats.ReadMessages(context.Background(), "default", "a/b", chats.ReadMessagesOptions{
+		Days: &days, Messages: &count,
+	})
+	if err != nil || result == nil || len(result.IDs) != 1 || result.IDs[0] != "msg" {
+		t.Fatalf("ReadMessages = %+v, %v", result, err)
+	}
+}
+
+func TestSDKEditMessage(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPut, Path: "/api/default/chats/a%2Fb/messages/id%3Fx%23y",
+		Status: http.StatusOK, Body: `{"text":"edited","linkPreview":false}`,
+	})
+	preview := false
+	err := client.Chats.EditMessage(context.Background(), "default", "a/b", "id?x#y", chats.EditMessageRequest{
+		Text: "edited", LinkPreview: &preview,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

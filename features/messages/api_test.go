@@ -75,3 +75,32 @@ func TestSendTextNormalizesWEBJSID(t *testing.T) {
 		})
 	}
 }
+
+func TestSDKForward(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPost, Path: "/api/forwardMessage", Status: http.StatusCreated,
+		Body:     `{"session":"default","chatId":"chat","messageId":"original","id":"generated"}`,
+		Response: `{"id":{"_serialized":"forwarded"}}`,
+	})
+	result, err := client.Messages.Forward(context.Background(), messages.ForwardRequest{
+		ChatRequest: messages.ChatRequest{Session: "default", ChatID: "chat"},
+		MessageID:   "original",
+		ID:          "generated",
+	})
+	if err != nil || result == nil || result.ID != "forwarded" {
+		t.Fatalf("Forward = %+v, %v", result, err)
+	}
+}
+
+func TestSDKRemoveReaction(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPut, Path: "/api/reaction", Status: http.StatusOK,
+		Body: `{"session":"default","messageId":"msg","reaction":""}`, Response: `{"ok":true}`,
+	})
+	result, err := client.Messages.React(context.Background(), messages.ReactionRequest{
+		Session: "default", MessageID: "msg", Reaction: "",
+	})
+	if err != nil || string(result) != `{"ok":true}` {
+		t.Fatalf("React = %s, %v", result, err)
+	}
+}

@@ -53,7 +53,7 @@ func (a *API) ListMessages(
 
 	var result []messages.Message
 
-	path := chatPath(session) + "/" + apipath.Segment(chatID) + "/messages"
+	path := chatMessagesPath(session, chatID)
 	err := a.client.Get(ctx, path, &result, &httpclient.RequestOptions{Query: query})
 
 	return result, err
@@ -64,12 +64,97 @@ func (a *API) GetMessage(
 	session, chatID, messageID string,
 	opts MessageOptions,
 ) (*messages.Message, error) {
-	path := chatPath(session) + "/" + apipath.Segment(chatID) + "/messages/" + apipath.Segment(messageID)
+	path := chatMessagePath(session, chatID, messageID)
 	var result *messages.Message
 
 	err := a.client.Get(ctx, path, &result, &httpclient.RequestOptions{Query: opts.query()})
 
 	return result, err
+}
+
+func (a *API) Overview(ctx context.Context, session string, opts OverviewOptions) ([]ChatSummary, error) {
+	query := make(url.Values)
+	setOptional(query, "merge", opts.Merge, strconv.FormatBool)
+	setOptional(query, "limit", opts.Limit, strconv.Itoa)
+	setOptional(query, "offset", opts.Offset, strconv.Itoa)
+	for _, id := range opts.IDs {
+		query.Add("ids", id)
+	}
+
+	var result []ChatSummary
+
+	err := a.client.Get(ctx, chatPath(session)+"/overview", &result, &httpclient.RequestOptions{Query: query})
+
+	return result, err
+}
+
+func (a *API) ReadMessages(
+	ctx context.Context,
+	session, chatID string,
+	opts ReadMessagesOptions,
+) (*ReadMessagesResponse, error) {
+	query := make(url.Values)
+	setOptional(query, "messages", opts.Messages, strconv.Itoa)
+	setOptional(query, "days", opts.Days, strconv.Itoa)
+
+	var result *ReadMessagesResponse
+
+	path := chatMessagesPath(session, chatID) + "/read"
+	err := a.client.Post(ctx, path, nil, &result, &httpclient.RequestOptions{Query: query})
+
+	return result, err
+}
+
+func (a *API) EditMessage(ctx context.Context, session, chatID, messageID string, request EditMessageRequest) error {
+	return a.client.Put(ctx, chatMessagePath(session, chatID, messageID), request, nil, nil)
+}
+
+func (a *API) DeleteMessage(ctx context.Context, session, chatID, messageID string) error {
+	return a.client.Delete(ctx, chatMessagePath(session, chatID, messageID), nil, nil, nil)
+}
+
+func (a *API) PinMessage(ctx context.Context, session, chatID, messageID string, request PinMessageRequest) error {
+	return a.client.Post(ctx, chatMessagePath(session, chatID, messageID)+"/pin", request, nil, nil)
+}
+
+func (a *API) UnpinMessage(ctx context.Context, session, chatID, messageID string) error {
+	return a.client.Post(ctx, chatMessagePath(session, chatID, messageID)+"/unpin", nil, nil, nil)
+}
+
+func (a *API) Archive(ctx context.Context, session, chatID string) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, chatIDPath(session, chatID)+"/archive", nil, &result, nil)
+
+	return result, err
+}
+
+func (a *API) Unarchive(ctx context.Context, session, chatID string) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, chatIDPath(session, chatID)+"/unarchive", nil, &result, nil)
+
+	return result, err
+}
+
+func (a *API) MarkUnread(ctx context.Context, session, chatID string) (json.RawMessage, error) {
+	var result json.RawMessage
+
+	err := a.client.Post(ctx, chatIDPath(session, chatID)+"/unread", nil, &result, nil)
+
+	return result, err
+}
+
+func chatIDPath(session, chatID string) string {
+	return chatPath(session) + "/" + apipath.Segment(chatID)
+}
+
+func chatMessagesPath(session, chatID string) string {
+	return chatIDPath(session, chatID) + "/messages"
+}
+
+func chatMessagePath(session, chatID, messageID string) string {
+	return chatMessagesPath(session, chatID) + "/" + apipath.Segment(messageID)
 }
 
 func chatPath(session string) string {
