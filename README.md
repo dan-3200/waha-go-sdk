@@ -2,6 +2,8 @@
 
 Cliente Go para a API HTTP do WAHA. Use o SDK para gerenciar sessões do WhatsApp, enviar mensagens e consultar chats, contatos, grupos e presença. O pacote de webhooks recebe eventos no seu servidor HTTP.
 
+O SDK mapeia as **196 operações não depreciadas** do [OpenAPI WAHA 2026.11.1](.docs/doc-waha.json). O [ambiente Docker local](.docs/waha-local.md) fixa a imagem do **WAHA Core 2026.11.1**. A disponibilidade de cada operação depende da edição e do motor da instância.
+
 ## Instalação
 
 Requer **Go 1.27 ou superior**. O SDK usa apenas a biblioteca padrão do Go.

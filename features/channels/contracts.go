@@ -21,6 +21,7 @@ type ListOptions struct {
 type PublicInfo struct {
 	ID               string  `json:"id"`
 	Name             string  `json:"name"`
+	Description      *string `json:"description,omitempty"`
 	Invite           string  `json:"invite"`
 	Preview          *string `json:"preview,omitempty"`
 	Picture          *string `json:"picture,omitempty"`
@@ -34,10 +35,11 @@ type Channel struct {
 	Role Role `json:"role"`
 }
 
-// CreateRequest supplies the channel name and an optional picture by URL or Base64 data.
+// CreateRequest supplies the channel name, optional description, and optional picture by URL or Base64 data.
 type CreateRequest struct {
-	Name    string         `json:"name"`
-	Picture *messages.File `json:"picture,omitempty"`
+	Name        string         `json:"name"`
+	Description string         `json:"description,omitempty"`
+	Picture     *messages.File `json:"picture,omitempty"`
 }
 
 // PreviewOptions controls the number of messages and whether to download their media.

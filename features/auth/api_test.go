@@ -30,6 +30,17 @@ func TestSDKQR(t *testing.T) {
 	}
 }
 
+func TestSDKQRBase64(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/default/auth/qr?format=image", Accept: "application/json",
+		Status: http.StatusOK, Response: `{"mimetype":"image/png","data":"iVBORw=="}`,
+	})
+	file, err := client.Auth.QRBase64(context.Background(), "default")
+	if err != nil || file == nil || file.MIMEType != "image/png" || file.Data != "iVBORw==" {
+		t.Fatalf("QRBase64 = %+v, %v", file, err)
+	}
+}
+
 func TestRequestCode(t *testing.T) {
 	ctx := context.Background()
 	web := httpmock.NewClient(t, httpmock.Exchange{

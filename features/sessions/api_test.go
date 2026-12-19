@@ -54,3 +54,32 @@ func TestSDKListUnauthorized(t *testing.T) {
 	_, err := unauthorized.Sessions.List(context.Background(), sessions.ListOptions{})
 	httpmock.CheckStatus(t, err, http.StatusUnauthorized)
 }
+
+func TestSDKGetSessionWithApps(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/sessions/team%2Fprod?expand=apps", Status: http.StatusOK,
+		Response: `{"name":"team/prod","status":"WORKING",` +
+			`"apps":[{"id":"app","session":"team/prod","app":"calls","config":{}}]}`,
+	})
+	session, err := client.Sessions.Get(context.Background(), "team/prod", sessions.GetOptions{
+		Expand: []sessions.Expansion{sessions.ExpandApps},
+	})
+	if err != nil || session == nil || session.Name != "team/prod" || len(session.Apps) != 1 ||
+		session.Apps[0].App != "calls" {
+		t.Fatalf("Get = %+v, %v", session, err)
+	}
+}
+
+func TestSDKUpdateSessionClearsWebhooks(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodPut, Path: "/api/sessions/default", Status: http.StatusOK,
+		Body: `{"config":{"webhooks":[]}}`, Response: `{"name":"default","status":"WORKING"}`,
+	})
+	webhooks := []sessions.WebhookConfig{}
+	session, err := client.Sessions.Update(context.Background(), "default", sessions.UpdateRequest{
+		Config: &sessions.Config{Webhooks: &webhooks},
+	})
+	if err != nil || session == nil || session.Name != "default" {
+		t.Fatalf("Update = %+v, %v", session, err)
+	}
+}

@@ -107,3 +107,16 @@ func TestSDKServerBrowserTrace(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSDKServerVersion(t *testing.T) {
+	client := httpmock.NewClient(t, httpmock.Exchange{
+		Method: http.MethodGet, Path: "/api/server/version", Status: http.StatusOK,
+		Response: `{"version":"2026.11.1","engine":"WEBJS","tier":"CORE","browser":"/usr/bin/chromium",` +
+			`"platform":"linux/x64","worker":{"id":null}}`,
+	})
+	result, err := client.Server.Version(context.Background())
+	if err != nil || result == nil || result.Version != "2026.11.1" || result.Engine != "WEBJS" ||
+		result.Tier != "CORE" || result.Worker.ID != nil {
+		t.Fatalf("Version = %+v, %v", result, err)
+	}
+}

@@ -1,5 +1,13 @@
 # WAHA local com Docker
 
+O Compose fixa o **WAHA Core 2026.11.1** pelo digest da imagem `linux/amd64` abaixo. A mesma versão identifica o [OpenAPI local](doc-waha.json).
+
+```text
+devlikeapro/waha@sha256:10269d02a020472ca6ed6d58a3a7c3a67cae6a551bb45ebdfe3492077121feaf
+```
+
+Consulte `client.Server.Version` para confirmar a versão, a edição e o motor da instância. A disponibilidade de uma operação depende da edição e do motor configurados no WAHA.
+
 ## Subir os serviços
 
 Na raiz do repositório, copie o modelo de configuração caso ainda não exista um `.env`:
@@ -22,7 +30,7 @@ O Compose usa o projeto `evo-go` e guarda sessões e mídia nos volumes `evo-go_
 ## Parear e testar
 
 1. Crie e inicie uma sessão pelo painel. Pelo SDK, use `Sessions.Create` ou `Sessions.Start` para uma sessão existente.
-2. Quando o WAHA solicitar pareamento, escaneie o QR com o WhatsApp. Pelo SDK, `Auth.QRImage` retorna os bytes da imagem.
+2. Quando o WAHA solicitar pareamento, escaneie o QR com o WhatsApp. Pelo SDK, `Auth.QRImage` retorna os bytes PNG, `Auth.QRBase64` retorna a imagem em Base64 e `Auth.QRRaw` retorna o conteúdo textual codificado no QR.
 3. Espere a sessão chegar a `WORKING`. O exemplo do README lista todas as sessões e seus status.
 4. Para enviar uma mensagem, chame `Contacts.CheckExists` com o número internacional e use o `ChatID` confirmado em `Messages.SendText`. Confira o status da sessão antes do envio.
 

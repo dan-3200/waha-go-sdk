@@ -2,7 +2,8 @@ name: evo-go
 
 services:
   waha:
-    image: devlikeapro/waha:latest
+    # WAHA Core 2026.11.1 (linux/amd64).
+    image: devlikeapro/waha@sha256:10269d02a020472ca6ed6d58a3a7c3a67cae6a551bb45ebdfe3492077121feaf
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"

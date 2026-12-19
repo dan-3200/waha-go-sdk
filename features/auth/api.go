@@ -28,6 +28,16 @@ func (a *API) QRImage(ctx context.Context, session string) ([]byte, error) {
 	return result, err
 }
 
+// QRBase64 fetches the session's pairing QR code as a Base64-encoded PNG in JSON.
+func (a *API) QRBase64(ctx context.Context, session string) (*Base64File, error) {
+	var result *Base64File
+
+	opts := &httpclient.RequestOptions{Query: url.Values{"format": {"image"}}, Accept: "application/json"}
+	err := a.client.Get(ctx, authPath(session)+"/qr", &result, opts)
+
+	return result, err
+}
+
 // QRRaw fetches the raw payload encoded by the session's pairing QR code.
 func (a *API) QRRaw(ctx context.Context, session string) (*QRCode, error) {
 	var result *QRCode

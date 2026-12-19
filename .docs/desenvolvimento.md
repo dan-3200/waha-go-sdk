@@ -3,12 +3,12 @@
 ## Estrutura
 
 - `client.go` monta a fachada `waha.Client` e compartilha um adapter HTTP entre as features.
-- `features/<recurso>/api.go` contém as operações. Os tipos ficam em `contracts.go` e os testes ficam no diretório da própria feature.
+- `features/<recurso>/` organiza as operações por recurso. Os tipos ficam nos arquivos de contratos e os testes ficam junto da feature.
 - `internal/httpclient` concentra autenticação, transporte e decodificação de respostas. `internal/httpmock` reúne os servidores HTTP usados pelos testes.
 - `features/webhooks` fornece o handler de entrada da aplicação. Ele pode ser usado sem criar um cliente WAHA.
 - `.docker/compose.yaml` define o ambiente WAHA local. `_local/` é ignorado pelo Git e pode guardar programas de verificação manual.
 
-Para estender o SDK, use o OpenAPI do WAHA como referência para o método, caminho, parâmetros e contrato de resposta. Quando o servidor omitir a estrutura de uma resposta variável, preserve o JSON bruto em vez de supor um formato.
+Para estender o SDK, use o [OpenAPI WAHA 2026.11.1](doc-waha.json) como referência para método, caminho, parâmetros e resposta. Preserve o JSON bruto quando o servidor omitir a estrutura de uma resposta variável. Ao atualizar o WAHA de referência, atualize o JSON, o digest no Compose e a versão no [guia local](waha-local.md).
 
 ## Erros
 
@@ -32,7 +32,7 @@ go test -mod=readonly ./...
 go vet -mod=readonly ./...
 ```
 
-Os testes de rotas e de webhooks usam requisições HTTP de teste e podem ser executados sem subir o WAHA.
+`TestOpenAPIRoutes` executa a fachada pública com um transporte simulado e verifica todos os pares de método HTTP e rota não depreciados no OpenAPI, os parâmetros de consulta obrigatórios, a presença do corpo JSON obrigatório e a propagação de erros HTTP. Os testes por recurso verificam os contratos de requisição e resposta de casos específicos. Os testes de rotas e de webhooks podem ser executados sem subir o WAHA.
 
 ### Lint
 

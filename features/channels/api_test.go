@@ -11,7 +11,7 @@ import (
 )
 
 const channelJSON = `{"id":"123@newsletter","name":"News","invite":"invite-code",` +
-	`"preview":null,"role":"OWNER","verified":true,"subscribersCount":42}`
+	`"description":"Daily updates","preview":null,"role":"OWNER","verified":true,"subscribersCount":42}`
 
 func TestList(t *testing.T) {
 	client := httpmock.NewClient(t, httpmock.Exchange{
@@ -29,15 +29,21 @@ func TestList(t *testing.T) {
 func TestCreate(t *testing.T) {
 	client := httpmock.NewClient(t, httpmock.Exchange{
 		Method: http.MethodPost, Path: "/api/default/channels", Status: http.StatusCreated,
-		Body:     `{"name":"News","picture":{"mimetype":"image/jpeg","url":"https://example.com/channel.jpg"}}`,
+		Body: `{"name":"News","description":"Daily updates",` +
+			`"picture":{"mimetype":"image/jpeg","url":"https://example.com/channel.jpg"}}`,
 		Response: channelJSON,
 	})
 	result, err := client.Channels.Create(context.Background(), "default", channels.CreateRequest{
-		Name:    "News",
-		Picture: &messages.File{MIMEType: "image/jpeg", URL: "https://example.com/channel.jpg"},
+		Name:        "News",
+		Description: "Daily updates",
+		Picture:     &messages.File{MIMEType: "image/jpeg", URL: "https://example.com/channel.jpg"},
 	})
 	if err != nil || result == nil || result.Name != "News" || result.SubscribersCount != 42 {
 		t.Fatalf("Create = %+v, %v", result, err)
+	}
+
+	if result.Description == nil || *result.Description != "Daily updates" {
+		t.Fatalf("Create lost channel description: %+v", result)
 	}
 }
 
